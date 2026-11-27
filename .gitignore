@@ -1,0 +1,15 @@
+node_modules
+dist
+.DS_Store
+*.local
+
+# local tooling and non-project artifacts
+.freebuff
+.cloud-attachments
+screenshots
+*.tsbuildinfo
+
+# environment files
+.env
+.env.*
+!.env.example

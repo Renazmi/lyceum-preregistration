@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="Official logo placeholder">
+  <rect x="1.5" y="1.5" width="77" height="77" rx="12" fill="#ffffff" stroke="#1565C0" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M16 58 V24 H28.5 L40 42 L51.5 24 H64 V58 H54.5 V36.5 L44.2 52 H35.8 L25.5 36.5 V58 Z" fill="none"/>
+  <text x="40" y="46" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="700" fill="#1565C0" letter-spacing="1.5">LOGO</text>
+</svg>
