@@ -61,7 +61,7 @@ export function AddressFields({ details, errors, onChange, idPrefix = 'student' 
       <TextField
         id={`${idPrefix}-street`}
         label="House Number and Street / Subdivision"
-        className="col-span-2"
+        className="sm:col-span-2"
         value={details.street}
         error={errors.street}
         onChange={(event) => onChange({ street: event.target.value })}

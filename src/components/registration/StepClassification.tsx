@@ -36,12 +36,12 @@ function ChoiceCard({ name, value, label, description, checked, onSelect }: Choi
 export function StepClassification({ department, studentType, errors, onDepartment, onStudentType }: StepClassificationProps) {
   return (
     <div className="space-y-5">
-      <fieldset className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+      <fieldset className="rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
         <legend className="px-1 text-sm font-semibold text-[#172554]">
           A. Student Department <span className="text-[#C62828]">*</span>
         </legend>
         <p className="mt-1 text-xs text-[#64748B]">Only the two departments currently offered for pre-registration are listed.</p>
-        <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {DEPARTMENTS.map((item) => (
             <ChoiceCard
               key={item.value}
@@ -60,12 +60,12 @@ export function StepClassification({ department, studentType, errors, onDepartme
         )}
       </fieldset>
 
-      <fieldset className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+      <fieldset className="rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
         <legend className="px-1 text-sm font-semibold text-[#172554]">
           B. Student Type <span className="text-[#C62828]">*</span>
         </legend>
         <p className="mt-1 text-xs text-[#64748B]">This selection controls the registration form you will complete.</p>
-        <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {STUDENT_TYPES.map((item) => (
             <ChoiceCard
               key={item.value}

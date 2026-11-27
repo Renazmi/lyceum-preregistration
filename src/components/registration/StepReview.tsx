@@ -31,7 +31,7 @@ function ReviewCard({
 }) {
   return (
     <section className="rounded-xl border border-[#E2E8F0] bg-white">
-      <div className="flex items-center justify-between gap-3 border-b border-[#F1F5F9] px-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] px-4 py-3 sm:px-5">
         <h3 className="text-sm font-semibold text-[#172554]">{title}</h3>
         {onEdit ? (
           <button
@@ -48,7 +48,7 @@ function ReviewCard({
           </span>
         )}
       </div>
-      <dl className="grid grid-cols-3 gap-x-5 gap-y-3 px-5 py-4">
+      <dl className="grid grid-cols-1 gap-x-5 gap-y-3 px-4 py-4 sm:grid-cols-2 sm:px-5 lg:grid-cols-3">
         {rows.map(([label, value]) => (
           <div key={label}>
             <dt className="text-[11px] font-semibold tracking-wide text-[#64748B] uppercase">{label}</dt>
@@ -99,7 +99,7 @@ export function StepReview({ form, record, onEdit, confirmed, onConfirmed, confi
           : 'Review every section below. Use “Edit Information” to correct a section before you confirm.'}
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <ReviewCard
           title="Student Department"
           rows={[['Department', departmentLabel(form.department)]]}
@@ -164,7 +164,7 @@ export function StepReview({ form, record, onEdit, confirmed, onConfirmed, confi
         onEdit={isOld ? undefined : () => onEdit(3)}
       />
 
-      <div className={`rounded-xl border px-5 py-4 ${confirmError ? 'border-[#FECACA] bg-[#FEF2F2]' : 'border-[#E2E8F0] bg-white'}`}>
+      <div className={`rounded-xl border px-4 py-4 sm:px-5 ${confirmError ? 'border-[#FECACA] bg-[#FEF2F2]' : 'border-[#E2E8F0] bg-white'}`}>
         <label className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-[#1E293B]">
           <input
             type="checkbox"

@@ -21,17 +21,17 @@ export function ProgressIndicator({ currentStep, furthestStep, onNavigate }: Pro
   return (
     <section
       aria-label="Registration progress"
-      className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+      className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.18em] text-[#1565C0] uppercase">
             Step {currentStep} of {REGISTRATION_STEPS.length}
           </p>
-          <h2 className="mt-1 font-display text-[26px] leading-tight text-[#172554]">{active.title}</h2>
+          <h2 className="mt-1 font-display text-[22px] leading-tight text-[#172554] sm:text-[26px]">{active.title}</h2>
         </div>
         <div className="text-right">
-          <p className="font-display text-2xl leading-none text-[#172554]">{percent}%</p>
+          <p className="font-display text-xl leading-none text-[#172554] sm:text-2xl">{percent}%</p>
           <p className="text-[11px] text-[#64748B]">complete</p>
         </div>
       </div>
@@ -50,7 +50,22 @@ export function ProgressIndicator({ currentStep, furthestStep, onNavigate }: Pro
         />
       </div>
 
-      <ol className="mt-4 grid grid-cols-5 gap-2">
+      <div className="mt-3 flex gap-1 md:hidden" aria-hidden>
+        {REGISTRATION_STEPS.map((step) => (
+          <span
+            key={step.id}
+            className={`h-1.5 flex-1 rounded-full ${
+              step.id < currentStep || currentStep === REGISTRATION_STEPS.length
+                ? 'bg-[#1565C0]'
+                : step.id === currentStep
+                  ? 'bg-[#172554]'
+                  : 'bg-[#E2E8F0]'
+            }`}
+          />
+        ))}
+      </div>
+
+      <ol className="mt-4 hidden grid-cols-5 gap-2 md:grid">
         {REGISTRATION_STEPS.map((step) => {
           const completed = step.id < currentStep || currentStep === REGISTRATION_STEPS.length
           const isActive = step.id === currentStep
@@ -110,7 +125,7 @@ export function ProgressIndicator({ currentStep, furthestStep, onNavigate }: Pro
       </ol>
 
       {currentStep > 1 && currentStep < REGISTRATION_STEPS.length && (
-        <p className="mt-3 text-[11px] text-[#64748B]">
+        <p className="mt-3 hidden text-[11px] text-[#64748B] md:block">
           Completed steps are clickable if you need to change something earlier.
         </p>
       )}

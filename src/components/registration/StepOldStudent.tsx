@@ -30,7 +30,7 @@ function ReadOnlyRow({ label, value }: { label: string; value: string }) {
 export function StepOldStudent({ studentId, onStudentId, status, record, details, errors, onChange, onRetrieve }: StepOldStudentProps) {
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+      <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
         <p className="text-xs font-semibold tracking-[0.16em] text-[#C62828]">OLD STUDENT REGISTRATION</p>
         <h3 className="mt-1 text-lg font-semibold text-[#172554]">Retrieve your existing student information</h3>
         <p className="mt-1 max-w-2xl text-sm leading-6 text-[#64748B]">
@@ -38,8 +38,8 @@ export function StepOldStudent({ studentId, onStudentId, status, record, details
           before continuing to the confirmation step.
         </p>
 
-        <div className="mt-4 flex items-end gap-3">
-          <div className="w-72">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="w-full sm:w-72">
             <label htmlFor="oldStudentId" className="mb-1.5 flex items-center gap-1 text-[13px] font-semibold text-[#334155]">
               Student ID <span className="text-[#C62828]">*</span>
             </label>
@@ -53,7 +53,7 @@ export function StepOldStudent({ studentId, onStudentId, status, record, details
                   if (status !== 'loading') onRetrieve()
                 }
               }}
-              placeholder="e.g. 2024-0157"
+              placeholder="e.g. 201172223"
               className={controlClass(status === 'error' ? 'error' : undefined)}
               aria-describedby="oldStudentId-help"
             />
@@ -62,7 +62,7 @@ export function StepOldStudent({ studentId, onStudentId, status, record, details
             type="button"
             onClick={onRetrieve}
             disabled={status === 'loading'}
-            className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#1565C0] px-5 text-sm font-semibold text-white transition hover:bg-[#0D47A1] disabled:cursor-not-allowed disabled:bg-[#93C5FD]"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#1565C0] px-5 text-sm font-semibold text-white transition hover:bg-[#0D47A1] disabled:cursor-not-allowed disabled:bg-[#93C5FD] sm:w-auto"
           >
             {status === 'loading' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
             {status === 'loading' ? 'Confirming…' : 'Confirm Pre-Enrollment'}
@@ -103,14 +103,14 @@ export function StepOldStudent({ studentId, onStudentId, status, record, details
 
       {status === 'success' && record && (
         <>
-          <section className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-            <div className="flex items-center justify-between gap-3 border-b border-[#F1F5F9] pb-3">
+          <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3">
               <h3 className="text-base font-semibold text-[#172554]">Retrieved student information</h3>
               <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-semibold text-[#64748B]">
                 VERIFIED RECORD · READ ONLY
               </span>
             </div>
-            <div className="mt-4 grid grid-cols-3 gap-3">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <ReadOnlyRow label="Student ID" value={record.studentId} />
               <ReadOnlyRow label="Full Name" value={`${record.details.firstName} ${record.details.middleName} ${record.details.lastName}`.trim()} />
               <ReadOnlyRow label="Program" value={record.program} />
@@ -120,7 +120,7 @@ export function StepOldStudent({ studentId, onStudentId, status, record, details
               <ReadOnlyRow label="Place of Birth" value={record.details.placeOfBirth} />
               <ReadOnlyRow label="Religion" value={record.details.religion} />
               <ReadOnlyRow label="Nationality" value={record.details.nationality} />
-              <div className="col-span-3">
+              <div className="sm:col-span-2 lg:col-span-3">
                 <ReadOnlyRow label="Address on record" value={composeAddress(record.details)} />
               </div>
               <ReadOnlyRow label="Guardian" value={record.details.guardianName} />
@@ -139,7 +139,7 @@ export function StepOldStudent({ studentId, onStudentId, status, record, details
               id="contactNumber"
               label="Contact Number"
               required
-              className="col-span-2"
+              className="sm:col-span-2"
               value={details.contactNumber}
               error={errors.contactNumber}
               onChange={(contactNumber) => onChange({ contactNumber })}
@@ -150,7 +150,7 @@ export function StepOldStudent({ studentId, onStudentId, status, record, details
               id="guardianContact"
               label="Guardian Contact Number"
               required
-              className="col-span-2"
+              className="sm:col-span-2"
               value={details.guardianContact}
               error={errors.guardianContact}
               onChange={(guardianContact) => onChange({ guardianContact })}

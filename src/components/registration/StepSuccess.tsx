@@ -17,24 +17,28 @@ function formatSubmittedAt(value: string) {
 export function StepSuccess({ submission, onPrint, onHome }: StepSuccessProps) {
   return (
     <div className="rounded-xl border border-[#E2E8F0] bg-white">
-      <div className="flex flex-col items-center border-b border-[#F1F5F9] px-8 py-8 text-center">
+      <div className="flex flex-col items-center border-b border-[#F1F5F9] px-4 py-6 text-center sm:px-8 sm:py-8">
         <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#BBF7D0] bg-[#F0FDF4]">
           <CheckCircle2 className="h-9 w-9 text-[#15803D]" />
         </span>
-        <h2 className="mt-4 font-display text-[30px] leading-tight text-[#172554]">Pre-Registration Completed Successfully!</h2>
+        <h2 className="mt-4 font-display text-[24px] leading-tight text-[#172554] sm:text-[30px]">
+          Pre-Registration Completed Successfully!
+        </h2>
         <p className="mt-2 max-w-xl text-sm leading-6 text-[#64748B]">
           Your pre-registration details have been recorded in this browser session for demonstration. Keep your
           reference number for your records.
         </p>
       </div>
 
-      <div className="px-8 py-6">
+      <div className="px-4 py-5 sm:px-8 sm:py-6">
         <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-5 py-4">
           <p className="text-[11px] font-semibold tracking-[0.16em] text-[#64748B] uppercase">Reference Number</p>
-          <p className="mt-1 font-display text-2xl tracking-wide text-[#172554]">{submission.reference}</p>
+          <p className="mt-1 font-display text-xl tracking-wide whitespace-nowrap text-[#172554] sm:text-2xl">
+            {submission.reference}
+          </p>
         </div>
 
-        <dl className="mt-4 grid grid-cols-2 gap-4">
+        <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
           {[
             ['Student Name', submission.fullName],
             ['Student Department', departmentLabel(submission.department)],
@@ -59,18 +63,18 @@ export function StepSuccess({ submission, onPrint, onHome }: StepSuccessProps) {
         </p>
       </div>
 
-      <div className="flex items-center justify-end gap-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-8 py-4 print:hidden">
+      <div className="flex flex-col-reverse items-stretch gap-2 border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-4 sm:flex-row sm:items-center sm:justify-end sm:gap-3 sm:px-8 print:hidden">
         <button
           type="button"
           onClick={onHome}
-          className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#1E293B] transition hover:bg-[#F1F5F9]"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#1E293B] transition hover:bg-[#F1F5F9] sm:w-auto"
         >
           Return to Homepage
         </button>
         <button
           type="button"
           onClick={onPrint}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#1565C0] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0D47A1]"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1565C0] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0D47A1] sm:w-auto"
         >
           <Printer className="h-4 w-4" />
           Print Confirmation

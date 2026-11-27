@@ -255,7 +255,7 @@ export function PreRegistrationPage() {
           : 'Tick the confirmation box before submitting.'
 
   return (
-    <div className="min-h-screen min-w-[1200px] bg-[#F8FAFC]">
+    <div className="min-h-screen bg-[#F8FAFC]">
       <InstitutionalStripe />
 
       <header className="relative overflow-hidden bg-[#172554] text-white print:hidden">
@@ -271,14 +271,14 @@ export function PreRegistrationPage() {
         <div className="pointer-events-none absolute top-[-40px] right-[70px] h-44 w-44 rounded-full border border-[#EF9A9A]/40" />
         <div className="pointer-events-none absolute bottom-[-80px] left-[-40px] h-56 w-56 rounded-full bg-[#1565C0]/20" />
 
-        <div className="relative flex w-full items-center gap-4 px-8 py-6">
+        <div className="relative flex w-full items-center gap-3 px-4 py-4 sm:gap-4 sm:px-8 sm:py-6">
           <span className="rounded-full bg-white p-1 shadow-[0_1px_2px_rgba(0,0,0,0.25)]">
             <LogoMark size="md" />
           </span>
-          <div>
-            <p className="text-[11px] font-semibold tracking-[0.24em] text-[#90CAF9]">LYCEUM OF CAPAS</p>
-            <h1 className="mt-0.5 font-display text-[30px] leading-tight text-white">Student Pre-Registration</h1>
-            <p className="mt-0.5 text-xs text-white/70">Student Pre-Registration Portal</p>
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold tracking-[0.2em] text-[#90CAF9] sm:text-[11px] sm:tracking-[0.24em]">LYCEUM OF CAPAS</p>
+            <h1 className="mt-0.5 font-display text-[22px] leading-tight text-white sm:text-[30px]">Student Pre-Registration</h1>
+            <p className="mt-0.5 text-[11px] text-white/70 sm:text-xs">Student Pre-Registration Portal</p>
           </div>
           <div className="ml-auto hidden items-center gap-5 md:flex">
             <div className="text-right">
@@ -289,12 +289,12 @@ export function PreRegistrationPage() {
         </div>
       </header>
 
-      <main id="registration-panel" className="mx-auto flex max-w-[1240px] flex-col gap-5 px-8 py-6 print:max-w-none print:p-0">
+      <main id="registration-panel" className="mx-auto flex w-full max-w-[1240px] flex-col gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-5 lg:px-8 lg:py-6 print:max-w-none print:p-0">
         <div className="print:hidden">
           <ProgressIndicator currentStep={step} furthestStep={furthestStep} onNavigate={(target) => goTo(target)} />
         </div>
 
-        <section className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] print:border-0 print:p-0 print:shadow-none">
+        <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-6 print:border-0 print:p-0 print:shadow-none">
           {step === 1 && (
             <>
               <p className="mb-4 max-w-4xl text-sm leading-6 text-[#64748B]">
@@ -411,9 +411,9 @@ export function PreRegistrationPage() {
         </section>
 
         {!isSuccess && (
-          <div className="sticky bottom-4 z-20 rounded-xl border border-[#E2E8F0] bg-white/95 px-5 py-3.5 shadow-[0_10px_30px_rgba(23,37,84,0.12)] backdrop-blur print:hidden">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex min-w-0 items-center gap-4">
+          <div className="sticky bottom-2 z-20 rounded-xl border border-[#E2E8F0] bg-white/95 px-4 py-3 shadow-[0_10px_30px_rgba(23,37,84,0.12)] backdrop-blur sm:bottom-4 sm:px-5 sm:py-3.5 print:hidden">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              <div className="order-2 flex min-w-0 items-center justify-between gap-3 sm:order-1 sm:justify-start sm:gap-4">
                 {step > 1 && (
                   <Button variant="outline" onClick={() => goTo(step - 1)} className="shrink-0">
                     <ArrowLeft className="h-4 w-4" />
@@ -428,7 +428,7 @@ export function PreRegistrationPage() {
                 </div>
               </div>
 
-              <Button onClick={handleContinue} disabled={continueDisabled} className="shrink-0 px-6">
+              <Button onClick={handleContinue} disabled={continueDisabled} className="order-1 w-full shrink-0 px-6 sm:order-2 sm:w-auto">
                 {continueLabel}
                 <ArrowRight className="h-4 w-4" />
               </Button>
@@ -438,7 +438,7 @@ export function PreRegistrationPage() {
 
       </main>
 
-      <footer className="mx-auto max-w-[1240px] px-8 pt-2 pb-6 print:hidden">
+      <footer className="mx-auto w-full max-w-[1240px] px-4 pt-2 pb-6 sm:px-8 print:hidden">
         <FooterLinks
           onPrivacy={() => setPrivacyOpen(true)}
           onTerms={() => setTermsOpen(true)}

@@ -151,7 +151,7 @@ type FormSectionProps = {
 
 export function FormSection({ index, title, description, children }: FormSectionProps) {
   return (
-    <fieldset className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+    <fieldset className="rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
       <legend className="sr-only">{title}</legend>
       <div className="flex items-start gap-3 border-b border-[#F1F5F9] pb-3">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E3F2FD] text-sm font-bold text-[#1565C0]">
@@ -162,7 +162,7 @@ export function FormSection({ index, title, description, children }: FormSection
           <p className="mt-0.5 text-xs leading-5 text-[#64748B]">{description}</p>
         </div>
       </div>
-      <div className="mt-4 grid grid-cols-3 gap-x-4 gap-y-4">{children}</div>
+      <div className="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
     </fieldset>
   )
 }

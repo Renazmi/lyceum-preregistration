@@ -34,7 +34,7 @@ export function StepNewStudent({ details, errors, onChange }: StepNewStudentProp
         <SelectField
           id="strand"
           label="Strand Description"
-          className="col-span-2"
+          className="sm:col-span-2"
           options={STRANDS}
           value={details.strand}
           error={errors.strand}
@@ -108,7 +108,7 @@ export function StepNewStudent({ details, errors, onChange }: StepNewStudentProp
           id="placeOfBirth"
           label="Place of Birth"
           required
-          className="col-span-2"
+          className="sm:col-span-2"
           value={details.placeOfBirth}
           error={errors.placeOfBirth}
           onChange={(event) => onChange({ placeOfBirth: event.target.value })}
@@ -129,7 +129,7 @@ export function StepNewStudent({ details, errors, onChange }: StepNewStudentProp
           error={errors.religion}
           onChange={(event) => onChange({ religion: event.target.value })}
         />
-        <p className="col-span-2 self-end text-xs leading-5 text-[#64748B]">
+        <p className="sm:col-span-2 self-end text-xs leading-5 text-[#64748B]">
           Choose OTHERS if your religion is not in the list. This field is not required for pre-registration.
         </p>
       </FormSection>
@@ -148,7 +148,7 @@ export function StepNewStudent({ details, errors, onChange }: StepNewStudentProp
           id="contactNumber"
           label="Contact Number"
           required
-          className="col-span-2"
+          className="sm:col-span-2"
           value={details.contactNumber}
           error={errors.contactNumber}
           onChange={(contactNumber) => onChange({ contactNumber })}
@@ -160,7 +160,7 @@ export function StepNewStudent({ details, errors, onChange }: StepNewStudentProp
           id="guardianName"
           label="Name of Guardian"
           required
-          className="col-span-2"
+          className="sm:col-span-2"
           value={details.guardianName}
           error={errors.guardianName}
           onChange={(event) => onChange({ guardianName: event.target.value })}
@@ -172,7 +172,7 @@ export function StepNewStudent({ details, errors, onChange }: StepNewStudentProp
           error={errors.guardianOccupation}
           onChange={(event) => onChange({ guardianOccupation: event.target.value })}
         />
-        <label className="col-span-3 flex cursor-pointer items-start gap-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#334155]">
+        <label className="sm:col-span-2 lg:col-span-3 flex cursor-pointer items-start gap-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#334155]">
           <input
             type="checkbox"
             checked={details.guardianSameAsStudent}
@@ -187,7 +187,7 @@ export function StepNewStudent({ details, errors, onChange }: StepNewStudentProp
           <span>Same as Student Address</span>
         </label>
         {details.guardianSameAsStudent ? (
-          <div className="col-span-3 rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2.5">
+          <div className="sm:col-span-2 lg:col-span-3 rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2.5">
             <p className="text-[11px] font-semibold tracking-wide text-[#64748B] uppercase">Guardian Address (auto-filled)</p>
             <p className="mt-1 text-sm text-[#1E293B]">{composeAddress(details) || '— complete your address above —'}</p>
           </div>
@@ -196,7 +196,7 @@ export function StepNewStudent({ details, errors, onChange }: StepNewStudentProp
             id="guardianAddress"
             label="Guardian Address Details"
             required
-            className="col-span-3"
+            className="sm:col-span-2 lg:col-span-3"
             value={details.guardianAddress}
             error={errors.guardianAddress}
             onChange={(event) => onChange({ guardianAddress: event.target.value })}
@@ -207,7 +207,7 @@ export function StepNewStudent({ details, errors, onChange }: StepNewStudentProp
           id="guardianContact"
           label="Guardian Contact Number"
           required
-          className="col-span-2"
+          className="sm:col-span-2"
           value={details.guardianContact}
           error={errors.guardianContact}
           onChange={(guardianContact) => onChange({ guardianContact })}
@@ -225,7 +225,7 @@ export function StepNewStudent({ details, errors, onChange }: StepNewStudentProp
         <TextField
           id="fatherOccupation"
           label="Occupation of Father"
-          className="col-span-2"
+          className="sm:col-span-2"
           value={details.fatherOccupation}
           error={errors.fatherOccupation}
           onChange={(event) => onChange({ fatherOccupation: event.target.value })}
@@ -240,7 +240,7 @@ export function StepNewStudent({ details, errors, onChange }: StepNewStudentProp
         <TextField
           id="motherOccupation"
           label="Occupation of Mother"
-          className="col-span-2"
+          className="sm:col-span-2"
           value={details.motherOccupation}
           error={errors.motherOccupation}
           onChange={(event) => onChange({ motherOccupation: event.target.value })}

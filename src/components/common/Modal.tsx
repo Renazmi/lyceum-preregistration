@@ -35,7 +35,7 @@ export function Modal({ open, title, onClose, children, width = 'max-w-xl', foot
   if (!open) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-8">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-8">
       <button type="button" aria-label="Close dialog" className="absolute inset-0 bg-[#172554]/45" onClick={onClose} />
       <div
         role="dialog"

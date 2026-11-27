@@ -58,7 +58,7 @@ function NoticeSection({ title, children }: { title: string; children: ReactNode
 
 function List({ items }: { items: string[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-6 gap-y-1">
+    <ul className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
       {items.map((item) => (
         <li key={item} className="flex gap-2">
           <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1565C0]" />
@@ -73,7 +73,7 @@ export function PrivacyNotice() {
   return (
     <article className="text-[#1E293B]">
       <header className="border-b-2 border-[#172554] pb-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <LogoMark size="sm" />
           <img
             src={capasSealUrl}
@@ -82,7 +82,7 @@ export function PrivacyNotice() {
           />
           <div>
             <p className="text-[10px] font-semibold tracking-[0.22em] text-[#C62828]">LYCEUM OF CAPAS</p>
-            <h2 className="font-display text-2xl leading-tight text-[#172554]">Data Privacy Notice</h2>
+            <h2 className="font-display text-xl leading-tight text-[#172554] sm:text-2xl">Data Privacy Notice</h2>
             <p className="text-[11px] text-[#64748B]">A.Y. 2026–2027 · For students, parents, and legal guardians</p>
           </div>
         </div>
@@ -159,24 +159,24 @@ export function PrivacyNotice() {
 
         <NoticeSection title="Contact the Data Protection Officer">
           <dl className="space-y-1">
-            <div className="flex gap-2">
-              <dt className="w-40 shrink-0 text-[#64748B]">Office</dt>
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
+              <dt className="shrink-0 text-[#64748B] sm:w-40">Office</dt>
               <dd>Lyceum of Capas, Office of the Data Protection Officer</dd>
             </div>
-            <div className="flex gap-2">
-              <dt className="w-40 shrink-0 text-[#64748B]">Data Protection Officer</dt>
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
+              <dt className="shrink-0 text-[#64748B] sm:w-40">Data Protection Officer</dt>
               <dd>[Official DPO Name]</dd>
             </div>
-            <div className="flex gap-2">
-              <dt className="w-40 shrink-0 text-[#64748B]">Address</dt>
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
+              <dt className="shrink-0 text-[#64748B] sm:w-40">Address</dt>
               <dd>[Official Institutional Address], Capas, Tarlac, Philippines</dd>
             </div>
-            <div className="flex gap-2">
-              <dt className="w-40 shrink-0 text-[#64748B]">Contact number</dt>
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
+              <dt className="shrink-0 text-[#64748B] sm:w-40">Contact number</dt>
               <dd>[Official Contact Number]</dd>
             </div>
-            <div className="flex gap-2">
-              <dt className="w-40 shrink-0 text-[#64748B]">Email</dt>
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
+              <dt className="shrink-0 text-[#64748B] sm:w-40">Email</dt>
               <dd>[Official Privacy Email]</dd>
             </div>
           </dl>
