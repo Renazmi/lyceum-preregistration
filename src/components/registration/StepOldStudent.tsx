@@ -46,7 +46,10 @@ export function StepOldStudent({ studentId, onStudentId, status, record, details
             <input
               id="oldStudentId"
               value={studentId}
-              onChange={(event) => onStudentId(event.target.value)}
+              inputMode="numeric"
+              maxLength={9}
+              autoComplete="off"
+              onChange={(event) => onStudentId(event.target.value.replace(/\D/g, '').slice(0, 9))}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') {
                   event.preventDefault()
@@ -70,8 +73,8 @@ export function StepOldStudent({ studentId, onStudentId, status, record, details
         </div>
 
         <p id="oldStudentId-help" className="mt-2 text-xs leading-5 text-[#64748B]">
-          Demonstration only: retrieval generates a mock record inside this page. No database or institutional system is
-          contacted. Test Student IDs: {DEMO_OLD_STUDENT_IDS.join(', ')}, and so on.
+          Student ID is exactly 9 digits. Demonstration only: retrieval generates a mock record inside this page. No
+          database or institutional system is contacted. Test Student IDs: {DEMO_OLD_STUDENT_IDS.join(', ')}, and so on.
         </p>
 
         {status === 'error' && (

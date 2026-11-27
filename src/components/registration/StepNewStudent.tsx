@@ -27,7 +27,7 @@ export function StepNewStudent({ details, errors, onChange }: StepNewStudentProp
           maxLength={12}
           value={details.lrn}
           error={errors.lrn}
-          hint="12-digit Learner Reference Number. Optional here."
+          hint="Learner Reference Number — exactly 12 digits. Optional here."
           onChange={(event) => onChange({ lrn: event.target.value.replace(/\D/g, '').slice(0, 12) })}
           placeholder="136512180045"
         />

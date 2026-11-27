@@ -114,15 +114,24 @@ export function PreRegistrationPage() {
 
   const retrieveRecord = async () => {
     setOldStepError('')
-    if (!oldStudentId.trim()) {
+    const trimmedStudentId = oldStudentId.trim()
+    if (!trimmedStudentId) {
       setRetrievalStatus('error')
       setRecord(null)
       setOldStepError('Enter your Student ID before retrieving your information.')
+      document.getElementById('oldStudentId')?.focus()
+      return
+    }
+    if (!/^\d{9}$/.test(trimmedStudentId)) {
+      setRetrievalStatus('idle')
+      setRecord(null)
+      setOldStepError('Student ID must be exactly 9 digits (numbers only).')
+      document.getElementById('oldStudentId')?.focus()
       return
     }
     setRetrievalStatus('loading')
     setRecord(null)
-    const found = await retrieveMockStudentRecord(oldStudentId)
+    const found = await retrieveMockStudentRecord(trimmedStudentId)
     if (!found) {
       setRetrievalStatus('error')
       return
