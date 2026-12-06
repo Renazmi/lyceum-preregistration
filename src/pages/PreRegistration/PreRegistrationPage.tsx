@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2 } from 'lucide-react'
 import { Button } from '../../components/common/Button'
 import { ContactModal } from '../../components/common/ContactModal'
@@ -11,6 +11,7 @@ import { PrivacyNoticeModal } from '../../components/privacy/PrivacyNoticeModal'
 import { ProgressIndicator, REGISTRATION_STEPS } from '../../components/registration/ProgressIndicator'
 import { StepClassification } from '../../components/registration/StepClassification'
 import { StepNewStudent } from '../../components/registration/StepNewStudent'
+import { PhotoUpload } from '../../components/registration/PhotoUpload'
 import { StepOldStudent, type RetrievalStatus } from '../../components/registration/StepOldStudent'
 import { StepPrivacy } from '../../components/registration/StepPrivacy'
 import { StepReview } from '../../components/registration/StepReview'
@@ -61,6 +62,8 @@ export function PreRegistrationPage() {
   })
   const [form, setForm] = useState<RegistrationForm>(emptyRegistrationForm)
   const [errors, setErrors] = useState<FieldErrors>({})
+  const [photo, setPhoto] = useState<{ file: File | null; previewUrl: string }>({ file: null, previewUrl: '' })
+  const photoUrlRef = useRef('')
   const [oldStudentId, setOldStudentId] = useState('')
   const [retrievalStatus, setRetrievalStatus] = useState<RetrievalStatus>('idle')
   const [record, setRecord] = useState<MockStudentRecord | null>(null)
@@ -82,6 +85,28 @@ export function PreRegistrationPage() {
   useEffect(() => {
     document.title = 'Lyceum of Capas – Student Pre-Registration'
   }, [])
+
+  useEffect(
+    () => () => {
+      if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current)
+    },
+    [],
+  )
+
+  const selectPhoto = (file: File) => {
+    if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current)
+    const previewUrl = URL.createObjectURL(file)
+    photoUrlRef.current = previewUrl
+    setPhoto({ file, previewUrl })
+  }
+
+  const clearPhoto = () => {
+    if (photoUrlRef.current) {
+      URL.revokeObjectURL(photoUrlRef.current)
+      photoUrlRef.current = ''
+    }
+    setPhoto({ file: null, previewUrl: '' })
+  }
 
   const scrollToPanel = () => {
     document.getElementById('registration-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -198,6 +223,7 @@ export function PreRegistrationPage() {
           return
         }
         const nextErrors = validateOldStudent(form.details)
+        if (!photo.file) nextErrors.photo = 'Please upload your formal 1x1 ID picture.'
         setErrors(nextErrors)
         if (Object.keys(nextErrors).length > 0) {
           focusFirstError(nextErrors)
@@ -208,6 +234,7 @@ export function PreRegistrationPage() {
       }
 
       const nextErrors = validateNewStudent(form.details)
+      if (!photo.file) nextErrors.photo = 'Please upload your formal 1x1 ID picture.'
       setErrors(nextErrors)
       if (Object.keys(nextErrors).length > 0) {
         focusFirstError(nextErrors)
@@ -258,6 +285,7 @@ export function PreRegistrationPage() {
     setForm(emptyRegistrationForm)
     setErrors({})
     setOldStudentId('')
+    clearPhoto()
     setRetrievalStatus('idle')
     setRecord(null)
     setOldStepError('')
@@ -269,7 +297,8 @@ export function PreRegistrationPage() {
   const isSuccess = step === TOTAL_STEPS && submission
   const continueLabel =
     step === 3 ? 'Continue to Review' : step === 4 ? 'Confirm Pre-Registration' : 'Continue'
-  const continueDisabled = step === 1 && !acknowledgmentValid
+  const continueDisabled =
+    step === 1 ? !acknowledgmentValid : step === 3 ? !photo.file : false
   const currentStepMeta =
     REGISTRATION_STEPS.find((item) => item.id === Math.min(step, TOTAL_STEPS)) ?? REGISTRATION_STEPS[0]
   const continueHint =
@@ -280,9 +309,11 @@ export function PreRegistrationPage() {
       : step === 2
         ? 'Choose one department and one student type.'
         : step === 3
-          ? form.studentType === 'OLD'
-            ? 'Confirm your Student ID to continue.'
-            : 'Required fields are marked with an asterisk.'
+          ? !photo.file
+            ? 'Upload your formal 1x1 ID picture to continue.'
+            : form.studentType === 'OLD'
+              ? 'Confirm your Student ID to continue.'
+              : 'Required fields are marked with an asterisk.'
           : 'Tick the confirmation box before submitting.'
 
   return (
@@ -356,6 +387,7 @@ export function PreRegistrationPage() {
                   })
                 }}
                 onStudentType={(studentType) => {
+                  if (studentType !== form.studentType) clearPhoto()
                   setForm((current) => ({ ...current, studentType }))
                   setErrors((current) => {
                     const next = { ...current }
@@ -384,6 +416,25 @@ export function PreRegistrationPage() {
                   Please correct the highlighted fields before continuing.
                 </p>
               )}
+
+              <PhotoUpload
+                studentType={form.studentType === 'OLD' ? 'OLD' : 'NEW'}
+                file={photo.file}
+                previewUrl={photo.previewUrl}
+                error={errors.photo}
+                onSelect={(file) => {
+                  selectPhoto(file)
+                  setErrors((current) => {
+                    if (!('photo' in current)) return current
+                    const next = { ...current }
+                    delete next.photo
+                    return next
+                  })
+                }}
+                onRemove={() => {
+                  clearPhoto()
+                }}
+              />
 
               {form.studentType === 'OLD' ? (
                 <>
