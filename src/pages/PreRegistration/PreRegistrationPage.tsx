@@ -12,7 +12,7 @@ import { ProgressIndicator, REGISTRATION_STEPS } from '../../components/registra
 import { StepClassification } from '../../components/registration/StepClassification'
 import { StepNewStudent } from '../../components/registration/StepNewStudent'
 import { StepOldStudent, type RetrievalStatus } from '../../components/registration/StepOldStudent'
-import { StepPrivacy, type PrivacyConsent } from '../../components/registration/StepPrivacy'
+import { StepPrivacy } from '../../components/registration/StepPrivacy'
 import { StepReview } from '../../components/registration/StepReview'
 import { StepSuccess } from '../../components/registration/StepSuccess'
 import { retrieveMockStudentRecord, type MockStudentRecord } from '../../data/mockRecords'
@@ -22,6 +22,7 @@ import {
   emptyRegistrationForm,
   fullName,
   studentTypeLabel,
+  type PrivacyAcknowledgment,
   type Department,
   type PreRegistrationSubmission,
   type RegistrationDetails,
@@ -54,7 +55,10 @@ export function PreRegistrationPage() {
 
   const [step, setStep] = useState(1)
   const [furthestStep, setFurthestStep] = useState(1)
-  const [consent, setConsent] = useState<PrivacyConsent>({ read: false, consent: false })
+  const [acknowledgment, setAcknowledgment] = useState<PrivacyAcknowledgment>({
+    fullName: '',
+    signatureDataUrl: '',
+  })
   const [form, setForm] = useState<RegistrationForm>(emptyRegistrationForm)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [oldStudentId, setOldStudentId] = useState('')
@@ -100,8 +104,17 @@ export function PreRegistrationPage() {
     })
   }
 
-  const toggleConsent = (key: keyof PrivacyConsent, value: boolean) => {
-    setConsent((current) => ({ ...current, [key]: value }))
+  const acknowledgmentValid =
+    acknowledgment.fullName.trim().length > 0 && acknowledgment.signatureDataUrl.length > 0
+
+  const updateAcknowledgment = (patch: Partial<PrivacyAcknowledgment>) => {
+    setAcknowledgment((current) => ({ ...current, ...patch }))
+    setErrors((current) => {
+      if (!('privacy' in current)) return current
+      const next = { ...current }
+      delete next.privacy
+      return next
+    })
   }
 
   const focusFirstError = (nextErrors: FieldErrors) => {
@@ -150,9 +163,18 @@ export function PreRegistrationPage() {
 
   const handleContinue = () => {
     if (step === 1) {
-      if (!consent.read || !consent.consent) {
-        setErrors({ privacy: 'Both acknowledgements must be selected before continuing.' })
+      const trimmedName = acknowledgment.fullName.trim()
+      if (!trimmedName || !acknowledgment.signatureDataUrl) {
+        setErrors({
+          privacy: !trimmedName
+            ? 'Enter your complete full name and sign before continuing.'
+            : 'Please sign inside the signature box before continuing.',
+        })
+        if (!trimmedName) document.getElementById('acknowledgmentName')?.focus()
         return
+      }
+      if (trimmedName !== acknowledgment.fullName) {
+        setAcknowledgment((current) => ({ ...current, fullName: trimmedName }))
       }
       goTo(2)
       return
@@ -232,7 +254,7 @@ export function PreRegistrationPage() {
   const returnHome = () => {
     setStep(1)
     setFurthestStep(1)
-    setConsent({ read: false, consent: false })
+    setAcknowledgment({ fullName: '', signatureDataUrl: '' })
     setForm(emptyRegistrationForm)
     setErrors({})
     setOldStudentId('')
@@ -247,14 +269,14 @@ export function PreRegistrationPage() {
   const isSuccess = step === TOTAL_STEPS && submission
   const continueLabel =
     step === 3 ? 'Continue to Review' : step === 4 ? 'Confirm Pre-Registration' : 'Continue'
-  const continueDisabled = step === 1 && (!consent.read || !consent.consent)
+  const continueDisabled = step === 1 && !acknowledgmentValid
   const currentStepMeta =
     REGISTRATION_STEPS.find((item) => item.id === Math.min(step, TOTAL_STEPS)) ?? REGISTRATION_STEPS[0]
   const continueHint =
     step === 1
-      ? consent.read && consent.consent
+      ? acknowledgmentValid
         ? 'Ready to continue.'
-        : 'Select both acknowledgements to continue.'
+        : 'Enter your full name and sign to continue.'
       : step === 2
         ? 'Choose one department and one student type.'
         : step === 3
@@ -306,16 +328,12 @@ export function PreRegistrationPage() {
         <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-6 print:border-0 print:p-0 print:shadow-none">
           {step === 1 && (
             <>
-              <p className="mb-4 max-w-4xl text-sm leading-6 text-[#64748B]">
-                Read how Lyceum of Capas collects and processes student information under the Data Privacy Act of 2012
-                (Republic Act No. 10173), then acknowledge both statements at the end.
-              </p>
               {errors.privacy && (
                 <p role="alert" className="mb-3 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-sm text-[#B91C1C]">
                   {errors.privacy}
                 </p>
               )}
-              <StepPrivacy consent={consent} onToggle={toggleConsent} />
+              <StepPrivacy acknowledgment={acknowledgment} onChange={updateAcknowledgment} />
             </>
           )}
 

@@ -98,6 +98,13 @@ export type RegistrationDetails = {
   motherOccupation: string
 }
 
+/** Data privacy acknowledgment captured on step 1. Kept in memory only. */
+export type PrivacyAcknowledgment = {
+  fullName: string
+  /** PNG data URL exported from the signature canvas; empty until the student signs. */
+  signatureDataUrl: string
+}
+
 export type RegistrationForm = {
   department: Department | ''
   studentType: StudentType | ''

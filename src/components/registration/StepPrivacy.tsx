@@ -1,74 +1,106 @@
+import { useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
+import type { PrivacyAcknowledgment } from '../../types/registration'
 import { PrivacyNotice } from '../privacy/PrivacyNotice'
+import { TextField } from './FormControls'
+import { SignaturePad } from './SignaturePad'
 
-export type PrivacyConsent = { read: boolean; consent: boolean }
+export type { PrivacyAcknowledgment }
 
 type StepPrivacyProps = {
-  consent: PrivacyConsent
-  onToggle: (key: keyof PrivacyConsent, value: boolean) => void
+  acknowledgment: PrivacyAcknowledgment
+  onChange: (patch: Partial<PrivacyAcknowledgment>) => void
 }
 
-const agreements: { key: keyof PrivacyConsent; text: string }[] = [
-  { key: 'read', text: 'I have read and understood the Data Privacy Notice.' },
-  {
-    key: 'consent',
-    text: 'I voluntarily consent to the collection and processing of my personal information for the stated purposes.',
-  },
-]
+/**
+ * Keeps legitimate name characters only (letters, spaces, periods, hyphens,
+ * apostrophes) and converts everything to uppercase as the student types.
+ */
+export function formatFullName(value: string) {
+  return value.replace(/[^\p{L} .'’-]/gu, '').toUpperCase()
+}
 
-export function StepPrivacy({ consent, onToggle }: StepPrivacyProps) {
+export function StepPrivacy({ acknowledgment, onChange }: StepPrivacyProps) {
+  const [nameTouched, setNameTouched] = useState(false)
+  const [signatureCleared, setSignatureCleared] = useState(false)
+
+  const nameError =
+    nameTouched && acknowledgment.fullName.trim().length === 0
+      ? 'Enter your complete full name to continue.'
+      : undefined
+  const signatureError =
+    signatureCleared && !acknowledgment.signatureDataUrl
+      ? 'Your signature was cleared. Please sign inside the box again to continue.'
+      : undefined
+
   return (
     <div className="space-y-4">
+      <div>
+        <h2 className="font-display text-[22px] leading-tight text-[#172554] sm:text-[26px]">
+          Data Privacy Notice and Acknowledgment
+        </h2>
+        <p className="mt-2 max-w-4xl text-sm leading-6 text-[#64748B]">
+          Please read the Data Privacy Notice carefully. By completing the fields below, you acknowledge that you have
+          read and understood the notice.
+        </p>
+      </div>
+
       <div className="flex items-start gap-3 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3">
         <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#1565C0]" />
         <div>
           <p className="text-sm font-semibold text-[#172554]">Your information is collected only for pre-registration.</p>
           <p className="mt-1 text-[13px] leading-5 text-[#475569]">
-            Read the notice in full before you continue. Both acknowledgements below are required, and neither is
-            pre-selected. This is a frontend demonstration — anything you type stays in this browser tab and is never
-            sent to the institution.
+            Read the notice in full before you continue. Your name and signature below are required. This is a frontend
+            demonstration — anything you type or sign stays in this browser tab and is never sent to the institution.
           </p>
         </div>
       </div>
 
-      <div>
-        <PrivacyNotice />
-      </div>
+      <PrivacyNotice />
 
-      <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-        <p className="text-[13px] font-semibold text-[#172554]">Required acknowledgements</p>
-        <div className="mt-3 space-y-2">
-          {agreements.map((agreement) => (
-            <label
-              key={agreement.key}
-              className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-3 text-sm leading-5 transition ${
-                consent[agreement.key]
-                  ? 'border-[#1565C0] bg-white text-[#1E293B]'
-                  : 'border-[#E2E8F0] bg-white text-[#334155] hover:border-[#CBD5E1]'
-              }`}
-            >
-              <input
-                type="checkbox"
-                checked={consent[agreement.key]}
-                onChange={(event) => onToggle(agreement.key, event.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[#1565C0]"
-              />
-              <span>
-                {agreement.text}
-                <span className="ml-1 font-semibold text-[#C62828]">*</span>
-              </span>
-            </label>
-          ))}
+      <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="h-4 w-4 text-[#1565C0]" />
+          <p className="text-[13px] font-semibold tracking-[0.06em] text-[#172554] uppercase">Acknowledgment</p>
         </div>
-        {!consent.read || !consent.consent ? (
-          <p className="mt-3 text-xs text-[#64748B]">
-            Both acknowledgements must be selected before you can continue.
+        <p className="mt-1 text-xs leading-5 text-[#64748B]">
+          By completing both fields, you acknowledge that you have read and understood the Data Privacy Notice above.
+        </p>
+
+        <div className="mt-4">
+          <TextField
+            id="acknowledgmentName"
+            label="1. Student's Full Name"
+            required
+            value={acknowledgment.fullName}
+            placeholder="ENTER YOUR COMPLETE FULL NAME"
+            autoComplete="off"
+            maxLength={120}
+            error={nameError}
+            hint="Letters, spaces, periods, hyphens, and apostrophes are accepted. Typed letters become uppercase automatically."
+            onBlur={() => setNameTouched(true)}
+            onChange={(event) => onChange({ fullName: formatFullName(event.target.value) })}
+          />
+        </div>
+
+        <div className="mt-5">
+          <p id="signature-label" className="flex items-center gap-1 text-[13px] font-semibold text-[#334155]">
+            2. Digital Signature
+            <span className="text-[#C62828]">*</span>
           </p>
-        ) : (
-          <p className="mt-3 text-xs font-semibold text-[#15803D]">
-            Both acknowledgements are selected. You may continue.
+          <p className="mt-1 mb-2 text-xs leading-5 text-[#64748B]">
+            Please sign inside the box using your finger, stylus, mouse, or laptop touchpad.
           </p>
-        )}
+          <SignaturePad
+            value={acknowledgment.signatureDataUrl}
+            error={signatureError}
+            onChange={(dataUrl) => {
+              if (!dataUrl) setSignatureCleared(true)
+              else setSignatureCleared(false)
+              onChange({ signatureDataUrl: dataUrl ?? '' })
+            }}
+          />
+        </div>
       </div>
     </div>
   )
