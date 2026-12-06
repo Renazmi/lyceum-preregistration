@@ -1,7 +1,11 @@
 import { AlertCircle, CheckCircle2, Loader2, Search } from 'lucide-react'
-import { DEMO_OLD_STUDENT_IDS, type MockStudentRecord } from '../../data/mockRecords'
+import type { AcademicRecord } from '../../data/mockAcademicRecords'
+import { DEMO_ACADEMIC_RECORDS } from '../../data/mockAcademicRecords'
+import type { MockStudentRecord } from '../../data/mockRecords'
 import type { RegistrationDetails } from '../../types/registration'
+import type { EligibilityResult } from '../../utils/academicEligibility'
 import { composeAddress, formatPhone, type FieldErrors } from '../../utils/registrationValidation'
+import { AcademicRecordPanel } from './AcademicRecordPanel'
 import { AddressFields } from './AddressFields'
 import { FormSection, PhoneField, controlClass } from './FormControls'
 
@@ -12,6 +16,8 @@ type StepOldStudentProps = {
   onStudentId: (value: string) => void
   status: RetrievalStatus
   record: MockStudentRecord | null
+  academic: AcademicRecord | null
+  result: EligibilityResult | null
   details: RegistrationDetails
   errors: FieldErrors
   onChange: (patch: Partial<RegistrationDetails>) => void
@@ -27,21 +33,32 @@ function ReadOnlyRow({ label, value }: { label: string; value: string }) {
   )
 }
 
-export function StepOldStudent({ studentId, onStudentId, status, record, details, errors, onChange, onRetrieve }: StepOldStudentProps) {
+export function StepOldStudent({
+  studentId,
+  onStudentId,
+  status,
+  record,
+  academic,
+  result,
+  details,
+  errors,
+  onChange,
+  onRetrieve,
+}: StepOldStudentProps) {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
         <p className="text-xs font-semibold tracking-[0.16em] text-[#C62828]">OLD STUDENT REGISTRATION</p>
-        <h3 className="mt-1 text-lg font-semibold text-[#172554]">Retrieve your existing student information</h3>
+        <h3 className="mt-1 text-lg font-semibold text-[#172554]">Academic Record Verification</h3>
         <p className="mt-1 max-w-2xl text-sm leading-6 text-[#64748B]">
-          Enter your Student ID to retrieve your existing student information. You will review the retrieved record
-          before continuing to the confirmation step.
+          Please enter your Student ID Number to retrieve your academic records. Your previous subject grades will be
+          evaluated to determine your eligibility for the current pre-enrollment.
         </p>
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="w-full sm:w-72">
             <label htmlFor="oldStudentId" className="mb-1.5 flex items-center gap-1 text-[13px] font-semibold text-[#334155]">
-              Student ID <span className="text-[#C62828]">*</span>
+              Student ID Number <span className="text-[#C62828]">*</span>
             </label>
             <input
               id="oldStudentId"
@@ -56,7 +73,7 @@ export function StepOldStudent({ studentId, onStudentId, status, record, details
                   if (status !== 'loading') onRetrieve()
                 }
               }}
-              placeholder="e.g. 201172223"
+              placeholder="ENTER YOUR STUDENT ID"
               className={controlClass(status === 'error' ? 'error' : undefined)}
               aria-describedby="oldStudentId-help"
             />
@@ -68,44 +85,59 @@ export function StepOldStudent({ studentId, onStudentId, status, record, details
             className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#1565C0] px-5 text-sm font-semibold text-white transition hover:bg-[#0D47A1] disabled:cursor-not-allowed disabled:bg-[#93C5FD] sm:w-auto"
           >
             {status === 'loading' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-            {status === 'loading' ? 'Confirming…' : 'Confirm Pre-Enrollment'}
+            {status === 'loading' ? 'Verifying…' : 'Verify Student ID'}
           </button>
         </div>
 
         <p id="oldStudentId-help" className="mt-2 text-xs leading-5 text-[#64748B]">
-          Student ID is exactly 9 digits. Demonstration only: retrieval generates a mock record inside this page. No
-          database or institutional system is contacted. Test Student IDs: {DEMO_OLD_STUDENT_IDS.join(', ')}, and so on.
+          Student ID must be exactly 9 digits. Demonstration only: records are generated from local mock data in this
+          page. No database or institutional system is contacted, and these are not official Lyceum of Capas records.
         </p>
+
+        <div className="mt-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2">
+          <p className="text-[10px] font-semibold tracking-wide text-[#64748B] uppercase">Sample academic records</p>
+          <ul className="mt-1 space-y-0.5 text-xs leading-5 text-[#475569]">
+            {DEMO_ACADEMIC_RECORDS.map((sample) => (
+              <li key={sample.studentId}>
+                <span className="font-semibold text-[#172554]">{sample.studentId}</span> — {sample.label}
+              </li>
+            ))}
+          </ul>
+        </div>
 
         {status === 'error' && (
           <div role="alert" className="mt-4 flex items-start gap-3 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-3">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]" />
             <div>
-              <p className="text-sm font-semibold text-[#991B1B]">No matching demonstration record found.</p>
+              <p className="text-sm font-semibold text-[#991B1B]">
+                Student record not found. Please check your Student ID Number or contact the Registrar&apos;s Office.
+              </p>
               <p className="mt-0.5 text-xs leading-5 text-[#B91C1C]">
-                Double-check the Student ID, or use one of the sample IDs above. You cannot continue until a mock record
-                is retrieved successfully.
+                No academic record was displayed, and you cannot continue until your identity and academic records are
+                verified.
               </p>
             </div>
           </div>
         )}
 
-        {status === 'success' && record && (
+        {status === 'success' && record && academic && (
           <div className="mt-4 flex items-start gap-3 rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-3">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" />
             <div>
-              <p className="text-sm font-semibold text-[#166534]">Demonstration record retrieved.</p>
+              <p className="text-sm font-semibold text-[#166534]">Academic record retrieved.</p>
               <p className="mt-0.5 text-xs leading-5 text-[#166534]">
-                This information comes from local mock data in the page, not from a student database. Nothing was
-                retrieved from, or sent to, Lyceum of Capas.
+                Grades come from local mock data in this page, not from a student database. Eligibility is calculated
+                from the grades shown below. Nothing was retrieved from, or sent to, Lyceum of Capas.
               </p>
             </div>
           </div>
         )}
       </div>
 
-      {status === 'success' && record && (
+      {status === 'success' && record && academic && result && (
         <>
+          <AcademicRecordPanel academic={academic} record={record} result={result} />
+
           <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3">
               <h3 className="text-base font-semibold text-[#172554]">Retrieved student information</h3>

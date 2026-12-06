@@ -16,6 +16,7 @@ import { StepOldStudent, type RetrievalStatus } from '../../components/registrat
 import { StepPrivacy } from '../../components/registration/StepPrivacy'
 import { StepReview } from '../../components/registration/StepReview'
 import { StepSuccess } from '../../components/registration/StepSuccess'
+import { retrieveMockAcademicRecord, type AcademicRecord } from '../../data/mockAcademicRecords'
 import { retrieveMockStudentRecord, type MockStudentRecord } from '../../data/mockRecords'
 import { useToast } from '../../hooks/useToast'
 import {
@@ -30,6 +31,7 @@ import {
   type RegistrationForm,
   type StudentType,
 } from '../../types/registration'
+import { evaluateAcademicRecord } from '../../utils/academicEligibility'
 import {
   composeAddress,
   firstErrorKey,
@@ -67,6 +69,7 @@ export function PreRegistrationPage() {
   const [oldStudentId, setOldStudentId] = useState('')
   const [retrievalStatus, setRetrievalStatus] = useState<RetrievalStatus>('idle')
   const [record, setRecord] = useState<MockStudentRecord | null>(null)
+  const [academic, setAcademic] = useState<AcademicRecord | null>(null)
   const [oldStepError, setOldStepError] = useState('')
   const [confirmed, setConfirmed] = useState(false)
   const [confirmError, setConfirmError] = useState('')
@@ -112,7 +115,17 @@ export function PreRegistrationPage() {
     document.getElementById('registration-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
+  const academicEligibility = academic ? evaluateAcademicRecord(academic) : null
+  const oldStudentEligible = Boolean(record && academicEligibility?.status === 'ELIGIBLE')
+
   const goTo = (next: number) => {
+    if (form.studentType === 'OLD' && next >= 4 && !oldStudentEligible) {
+      setOldStepError(
+        'Your academic records must be verified as eligible before you can continue. Enter or re-verify your Student ID Number.',
+      )
+      scrollToPanel()
+      return
+    }
     setStep(next)
     setFurthestStep((current) => Math.max(current, next))
     setErrors({})
@@ -169,13 +182,18 @@ export function PreRegistrationPage() {
     }
     setRetrievalStatus('loading')
     setRecord(null)
-    const found = await retrieveMockStudentRecord(trimmedStudentId)
-    if (!found) {
+    setAcademic(null)
+    const [found, academicRecord] = await Promise.all([
+      retrieveMockStudentRecord(trimmedStudentId),
+      retrieveMockAcademicRecord(trimmedStudentId, form.department === 'BPA' ? 'BPA' : 'BECED'),
+    ])
+    if (!found || !academicRecord) {
       setRetrievalStatus('error')
       return
     }
     const chosenDepartment = form.department || found.department
     setRetrievalStatus('success')
+    setAcademic(academicRecord)
     setRecord({ ...found, department: chosenDepartment, program: departmentLabel(chosenDepartment) })
     setForm((current) => ({
       ...current,
@@ -183,7 +201,15 @@ export function PreRegistrationPage() {
       details: { ...found.details },
     }))
     setErrors({})
-    push('info', `Demonstration record ${found.studentId} retrieved from local mock data.`)
+    const eligibility = evaluateAcademicRecord(academicRecord)
+    push(
+      eligibility.status === 'ELIGIBLE' ? 'success' : 'error',
+      eligibility.status === 'ELIGIBLE'
+        ? `Academic records verified for ${found.studentId}. Eligibility: eligible to pre-enroll.`
+        : eligibility.status === 'NOT_ELIGIBLE'
+          ? `Academic records for ${found.studentId} show ${eligibility.failed} failed subject(s). Pre-enrollment is not allowed.`
+          : `Academic records for ${found.studentId} have pending grades. Registrar verification is required.`,
+    )
   }
 
   const handleContinue = () => {
@@ -217,9 +243,23 @@ export function PreRegistrationPage() {
 
     if (step === 3) {
       if (form.studentType === 'OLD') {
-        if (retrievalStatus !== 'success' || !record) {
-          setOldStepError('Retrieve and verify your student record before continuing.')
+        if (retrievalStatus !== 'success' || !record || !academic) {
+          setOldStepError('Verify your Student ID Number and academic records before continuing.')
           document.getElementById('oldStudentId')?.focus()
+          return
+        }
+        if (academicEligibility?.status === 'NOT_ELIGIBLE') {
+          setOldStepError(
+            'Your academic records show failed subjects, so pre-enrollment is not allowed. Please contact the Registrar’s Office.',
+          )
+          document.getElementById('academic-record')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          return
+        }
+        if (academicEligibility?.status === 'REGISTRAR_REVIEW') {
+          setOldStepError(
+            'Your academic records include pending or incomplete grades. The Registrar must resolve them before you can continue.',
+          )
+          document.getElementById('academic-record')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
           return
         }
         const nextErrors = validateOldStudent(form.details)
@@ -288,6 +328,7 @@ export function PreRegistrationPage() {
     clearPhoto()
     setRetrievalStatus('idle')
     setRecord(null)
+    setAcademic(null)
     setOldStepError('')
     setConfirmed(false)
     setConfirmError('')
@@ -298,7 +339,13 @@ export function PreRegistrationPage() {
   const continueLabel =
     step === 3 ? 'Continue to Review' : step === 4 ? 'Confirm Pre-Registration' : 'Continue'
   const continueDisabled =
-    step === 1 ? !acknowledgmentValid : step === 3 ? !photo.file : false
+    step === 1
+      ? !acknowledgmentValid
+      : step === 3
+        ? form.studentType === 'OLD'
+          ? !photo.file || !oldStudentEligible
+          : !photo.file
+        : false
   const currentStepMeta =
     REGISTRATION_STEPS.find((item) => item.id === Math.min(step, TOTAL_STEPS)) ?? REGISTRATION_STEPS[0]
   const continueHint =
@@ -312,7 +359,13 @@ export function PreRegistrationPage() {
           ? !photo.file
             ? 'Upload your formal 1x1 ID picture to continue.'
             : form.studentType === 'OLD'
-              ? 'Confirm your Student ID to continue.'
+              ? !record || !academic
+                ? 'Verify your Student ID Number and academic records to continue.'
+                : academicEligibility?.status === 'NOT_ELIGIBLE'
+                  ? 'Not eligible: your academic record shows failed subjects.'
+                  : academicEligibility?.status === 'REGISTRAR_REVIEW'
+                    ? 'Registrar review required: pending or incomplete grades.'
+                    : 'Required fields are marked with an asterisk.'
               : 'Required fields are marked with an asterisk.'
           : 'Tick the confirmation box before submitting.'
 
@@ -387,17 +440,19 @@ export function PreRegistrationPage() {
                   })
                 }}
                 onStudentType={(studentType) => {
-                  if (studentType !== form.studentType) clearPhoto()
+                  if (studentType !== form.studentType) {
+                    clearPhoto()
+                    setRecord(null)
+                    setAcademic(null)
+                    setRetrievalStatus('idle')
+                    setOldStepError('')
+                  }
                   setForm((current) => ({ ...current, studentType }))
                   setErrors((current) => {
                     const next = { ...current }
                     delete next.studentType
                     return next
                   })
-                  if (studentType === 'NEW' && form.details.firstName === '') {
-                    setRetrievalStatus('idle')
-                    setRecord(null)
-                  }
                 }}
               />
             </>
@@ -441,11 +496,18 @@ export function PreRegistrationPage() {
                   <StepOldStudent
                     studentId={oldStudentId}
                     onStudentId={(value) => {
+                      if (value !== oldStudentId) {
+                        setRecord(null)
+                        setAcademic(null)
+                        setRetrievalStatus('idle')
+                      }
                       setOldStudentId(value)
                       setOldStepError('')
                     }}
                     status={retrievalStatus}
                     record={record}
+                    academic={academic}
+                    result={academicEligibility}
                     details={form.details}
                     errors={errors}
                     onChange={updateDetails}
