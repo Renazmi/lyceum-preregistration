@@ -8,8 +8,8 @@
   --color-line: #e2e8f0;
   --color-ink: #1e293b;
   --color-muted: #64748b;
-  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Libre Baskerville", Georgia, "Times New Roman", serif;
+  --font-sans: Tahoma, Verdana, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-display: Tahoma, Verdana, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --radius-card: 12px;
 }
 
