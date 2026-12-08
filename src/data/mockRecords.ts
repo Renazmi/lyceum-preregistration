@@ -68,6 +68,13 @@ const programs: Record<Department, string> = {
 
 const yearLevels = ['First Year', 'Second Year', 'Third Year', 'Fourth Year']
 
+/** Year level assigned to a demonstration Student ID; shared with the academic record builder. */
+export function mockYearLevel(studentId: string) {
+  const index = Number(studentId.trim()) - TEST_STUDENT_ID_START
+  if (!Number.isFinite(index) || index < 0) return yearLevels[0]
+  return yearLevels[index % yearLevels.length]
+}
+
 export function isTestStudentId(studentId: string) {
   const trimmed = studentId.trim()
   if (!/^\d{9}$/.test(trimmed)) return false
@@ -86,7 +93,7 @@ function buildRecord(studentId: string): MockStudentRecord {
     studentId,
     department,
     program: programs[department],
-    yearLevel: yearLevels[index % yearLevels.length],
+    yearLevel: mockYearLevel(studentId),
     details: {
       ...baseDetails,
       firstName,

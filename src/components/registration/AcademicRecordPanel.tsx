@@ -57,6 +57,7 @@ export function AcademicRecordPanel({ academic, record, result }: AcademicRecord
 
   const isEligible = result.status === 'ELIGIBLE'
   const isFailed = result.status === 'NOT_ELIGIBLE'
+  const totalUnits = academic.subjects.reduce((total, subject) => total + subject.units, 0)
 
   return (
     <div id="academic-record" className="space-y-4">
@@ -80,11 +81,12 @@ export function AcademicRecordPanel({ academic, record, result }: AcademicRecord
         </div>
 
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead>
               <tr className="bg-[#F8FAFC] text-[10px] tracking-wide text-[#64748B] uppercase">
                 <th className="border-y border-[#E2E8F0] px-3 py-2 font-semibold">Subject Code</th>
                 <th className="border-y border-[#E2E8F0] px-3 py-2 font-semibold">Subject Description</th>
+                <th className="border-y border-[#E2E8F0] px-3 py-2 font-semibold">Prerequisites</th>
                 <th className="border-y border-[#E2E8F0] px-3 py-2 text-center font-semibold">Units</th>
                 <th className="border-y border-[#E2E8F0] px-3 py-2 text-center font-semibold">Final Grade</th>
                 <th className="border-y border-[#E2E8F0] px-3 py-2 font-semibold">Status</th>
@@ -97,6 +99,9 @@ export function AcademicRecordPanel({ academic, record, result }: AcademicRecord
                   <tr key={subject.code} className={status === 'FAILED' ? 'bg-[#FEF2F2]/60' : 'bg-white'}>
                     <td className="border-b border-[#F1F5F9] px-3 py-2 font-semibold text-[#172554]">{subject.code}</td>
                     <td className="border-b border-[#F1F5F9] px-3 py-2 text-[#334155]">{subject.description}</td>
+                    <td className="border-b border-[#F1F5F9] px-3 py-2 text-xs text-[#64748B] whitespace-nowrap">
+                      {subject.prerequisites}
+                    </td>
                     <td className="border-b border-[#F1F5F9] px-3 py-2 text-center text-[#475569]">{subject.units}</td>
                     <td
                       className={`border-b border-[#F1F5F9] px-3 py-2 text-center font-semibold ${
@@ -112,6 +117,16 @@ export function AcademicRecordPanel({ academic, record, result }: AcademicRecord
                 )
               })}
             </tbody>
+            <tfoot>
+              <tr className="bg-[#F8FAFC] text-[11px] font-semibold tracking-wide text-[#475569] uppercase">
+                <td className="border-t border-[#E2E8F0] px-3 py-2" colSpan={3}>
+                  Total units for this term
+                </td>
+                <td className="border-t border-[#E2E8F0] px-3 py-2 text-center">{totalUnits}</td>
+                <td className="border-t border-[#E2E8F0] px-3 py-2" />
+                <td className="border-t border-[#E2E8F0] px-3 py-2" />
+              </tr>
+            </tfoot>
           </table>
         </div>
         <p className="mt-2 text-xs leading-5 text-[#64748B]">
